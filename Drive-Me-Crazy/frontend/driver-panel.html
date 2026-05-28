@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driver Panel - DriveMe Crazy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-details h3 {
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .user-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-busy {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-offline {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .ride-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .ride-item {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+            border-left: 4px solid #667eea;
+        }
+
+        .ride-item h4 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .ride-details {
+            display: grid;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .ride-details p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .ride-details strong {
+            color: #333;
+        }
+
+        .ride-actions {
+            display: grid;
+            grid-template-columns: minmax(130px, 1fr) auto auto;
+            gap: 0.75rem;
+            align-items: end;
+        }
+
+        .fare-field label {
+            display: block;
+            color: #333;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-bottom: 0.35rem;
+        }
+
+        .fare-field input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d8dbe3;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .availability-toggle {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .availability-toggle button {
+            flex: 1;
+            padding: 0.8rem;
+            border: 2px solid #e1e1e1;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .availability-toggle button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .stat-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .user-info {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-car" style="font-size: 2rem; color: #667eea;"></i>
+                <h1>DriveMe Crazy</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-details">
+                    <h3 id="driver-name">Loading...</h3>
+                    <p id="driver-email">Loading...</p>
+                </div>
+                <span id="status-badge" class="status-badge status-offline">Offline</span>
+                <button class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
+                <div id="message"></div>
+                
+                <div class="availability-toggle">
+                    <button id="available-btn" onclick="updateStatus('available')">
+                        <i class="fas fa-check-circle"></i> Available
+                    </button>
+                    <button id="busy-btn" onclick="updateStatus('busy')">
+                        <i class="fas fa-ban"></i> Busy
+                    </button>
+                    <button id="offline-btn" onclick="updateStatus('offline')">
+                        <i class="fas fa-power-off"></i> Offline
+                    </button>
+                </div>
+
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-rides">0</div>
+                        <div class="stat-label">Total Rides</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-earnings">₹0</div>
+                        <div class="stat-label">Total Earnings</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="today-rides">0</div>
+                        <div class="stat-label">Today's Rides</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="rating">5.0</div>
+                        <div class="stat-label">Rating</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><i class="fas fa-car"></i> Vehicle Info</h2>
+                <div id="vehicle-info">
+                    <div class="loading">Loading vehicle information...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-history"></i> Recent Rides</h2>
+            <div id="recent-rides">
+                <div class="loading">Loading recent rides...</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-bell"></i> Ride Requests</h2>
+            <div id="ride-requests">
+                <div class="loading">Loading available ride requests...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" crossorigin="anonymous"></script>
+    <script>
+        let token = localStorage.getItem('token');
+        let userType = localStorage.getItem('userType');
+        let socket = null;
+        let driverData = null;
+
+        // Check authentication
+        if (!token || userType !== 'driver') {
+            window.location.href = 'driver-login.html';
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDriverProfile();
+            loadEarnings();
+            loadRideRequests();
+            connectSocket();
+        });
+
+        // Load driver profile
+        async function loadDriverProfile() {
+            try {
+                const response = await fetch(`${window.API_BASE}/auth/me`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load profile');
+                }
+
+                driverData = await response.json();
+                driverData.id = driverData.id || driverData._id;
+                updateUI(driverData);
+            } catch (error) {
+                showMessage('error', 'Failed to load profile');
+            }
+        }
+
+        // Update UI with driver data
+        function updateUI(driver) {
+            document.getElementById('driver-name').textContent = driver.fullName;
+            document.getElementById('driver-email').textContent = driver.email;
+            document.getElementById('total-rides').textContent = driver.totalRides || 0;
+            document.getElementById('rating').textContent = (driver.rating || 5).toFixed(1);
+            
+            // Update status
+            updateStatusUI(driver.status || 'offline');
+            
+            // Update vehicle info
+            const vehicleInfo = document.getElementById('vehicle-info');
+            vehicleInfo.innerHTML = `
+                <div style="display: grid; gap: 1rem;">
+                    <p><strong>Vehicle Number:</strong> ${driver.vehicleNumber || 'N/A'}</p>
+                    <p><strong>Model:</strong> ${driver.vehicleModel || 'N/A'}</p>
+                    <p><strong>Color:</strong> ${driver.vehicleColor || 'N/A'}</p>
+                    <p><strong>Phone:</strong> ${driver.phone || 'N/A'}</p>
+                </div>
+            `;
+        }
+
+        // Load earnings
+        async function loadEarnings() {
+            try {
+                const response = await fetch(`${window.API_BASE}/drivers/earnings`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+                document.getElementById('total-earnings').textContent = `₹${data.totalEarnings || 0}`;
+                document.getElementById('today-rides').textContent = data.todayRides || 0;
+                
+                // Load recent rides
+                const recentRides = document.getElementById('recent-rides');
+                if (data.recentRides && data.recentRides.length > 0) {
+                    recentRides.innerHTML = data.recentRides.map(ride => renderRide(ride)).join('');
+                } else {
+                    recentRides.innerHTML = '<p style="text-align: center; color: #666;">No recent rides</p>';
+                }
+            } catch (error) {
+                console.error('Failed to load earnings:', error);
+            }
+        }
+
+        // Render ride item
+        function renderRide(ride) {
+            const date = new Date(ride.completedAt || ride.createdAt);
+            return `
+                <div class="ride-item">
+                    <h4>Ride #${ride._id.slice(-6)}</h4>
+                    <div class="ride-details">
+                        <p><strong>Date:</strong> ${date.toLocaleDateString()} ${date.toLocaleTimeString()}</p>
+                        <p><strong>Pickup:</strong> ${ride.pickupLocation?.address || 'N/A'}</p>
+                        <p><strong>Dropoff:</strong> ${ride.dropoffLocation?.address || 'N/A'}</p>
+                        <p><strong>Fare:</strong> ₹${ride.fare || 0}</p>
+                        <p><strong>Status:</strong> ${ride.status}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update driver status
+        async function updateStatus(status) {
+            try {
+                const response = await fetch(`${window.API_BASE}/drivers/availability`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to update status');
+                }
+
+                const data = await response.json();
+                updateStatusUI(status);
+                showMessage('success', data.message);
+                
+                // Update local driver data
+                if (driverData) {
+                    driverData.status = status;
+                }
+                loadRideRequests();
+            } catch (error) {
+                showMessage('error', 'Failed to update status');
+            }
+        }
+
+        async function loadRideRequests() {
+            const box = document.getElementById('ride-requests');
+            try {
+                const response = await fetch(`${window.API_BASE}/drivers/requests`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                if (!response.ok) throw new Error('Failed to load requests');
+                const rides = await response.json();
+                if (!rides.length) {
+                    box.innerHTML = '<p style="text-align:center;color:#666;">No open ride requests</p>';
+                    return;
+                }
+                box.innerHTML = rides.map((ride) => `
+                    <div class="ride-item">
+                        <h4>${ride.rideType || 'mini'} ride - Rs ${ride.fare || 0}</h4>
+                        <div class="ride-details">
+                            <p><strong>Pickup:</strong> ${ride.pickupLocation?.address || 'N/A'}</p>
+                            <p><strong>Dropoff:</strong> ${ride.dropoffLocation?.address || 'N/A'}</p>
+                            <p><strong>Distance:</strong> ${ride.distanceKm || 0} km</p>
+                        </div>
+                        <div class="ride-actions">
+                            <div class="fare-field">
+                                <label for="fare-${ride._id}">Your fare</label>
+                                <input id="fare-${ride._id}" type="number" min="1" step="1" value="${Math.round(ride.fare || 0)}">
+                            </div>
+                            <button class="btn btn-success" onclick="decideRide('${ride._id}', 'accept')">Accept</button>
+                            <button class="btn btn-danger" onclick="decideRide('${ride._id}', 'reject')">Reject</button>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                box.innerHTML = '<p style="text-align:center;color:#c33;">Failed to load ride requests</p>';
+            }
+        }
+
+        async function decideRide(id, decision) {
+            try {
+                const fareInput = document.getElementById(`fare-${id}`);
+                const fare = fareInput ? Number(fareInput.value) : undefined;
+                if (decision === 'accept' && (!Number.isFinite(fare) || fare <= 0)) {
+                    throw new Error('Enter a valid fare before accepting');
+                }
+                const response = await fetch(`${window.API_BASE}/drivers/${id}/decision`, {
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ decision, fare })
+                });
+                const data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.message || 'Update failed');
+                showMessage('success', data.message);
+                loadDriverProfile();
+                loadEarnings();
+                loadRideRequests();
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // Update status UI
+        function updateStatusUI(status) {
+            const badge = document.getElementById('status-badge');
+            const buttons = document.querySelectorAll('.availability-toggle button');
+            
+            // Remove all status classes
+            badge.className = 'status-badge';
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            // Add appropriate status class and activate button
+            switch(status) {
+                case 'available':
+                    badge.classList.add('status-available');
+                    badge.textContent = 'Available';
+                    document.getElementById('available-btn').classList.add('active');
+                    break;
+                case 'busy':
+                    badge.classList.add('status-busy');
+                    badge.textContent = 'Busy';
+                    document.getElementById('busy-btn').classList.add('active');
+                    break;
+                default:
+                    badge.classList.add('status-offline');
+                    badge.textContent = 'Offline';
+                    document.getElementById('offline-btn').classList.add('active');
+            }
+        }
+
+        // Connect to socket for real-time updates
+        function connectSocket() {
+            if (typeof io === 'undefined') return;
+            
+            socket = io(window.API_ORIGIN, { auth: { token } });
+            
+            socket.on('connect', () => {
+                console.log('Connected to server');
+            });
+            
+            socket.on('rideUpdate', (ride) => {
+                if (ride.driverId === driverData?.id) {
+                    loadEarnings(); // Refresh earnings when ride status changes
+                }
+                loadRideRequests();
+            });
+        }
+
+        setInterval(loadRideRequests, 8000);
+
+        // Show message
+        function showMessage(type, message) {
+            const messageEl = document.getElementById('message');
+            messageEl.className = type;
+            messageEl.textContent = message;
+            
+            setTimeout(() => {
+                messageEl.className = '';
+                messageEl.textContent = '';
+            }, 3000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userType');
+            if (socket) socket.disconnect();
+            window.location.href = 'driver-login.html';
+        }
+    </script>
+</body>
+</html>

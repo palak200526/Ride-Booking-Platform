@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drive Me Crazy</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #18202f;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --blue: #2563eb;
+      --green: #168b5b;
+      --yellow: #b7791f;
+      --red: #c2410c;
+      --dark: #111827;
+      --shadow: 0 14px 38px rgba(24, 32, 47, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      background:
+        linear-gradient(120deg, rgba(37, 99, 235, 0.11), transparent 34%),
+        linear-gradient(280deg, rgba(22, 139, 91, 0.12), transparent 30%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    button, input, select { font: inherit; }
+
+    .shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 20px 0 32px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: white;
+      background: var(--dark);
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: right;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.9fr) minmax(360px, 1.4fr) minmax(280px, 0.9fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(217, 225, 236, 0.9);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .panel-body { padding: 18px; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #eef3fb;
+      padding: 5px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+      min-height: 38px;
+    }
+
+    .tab.active {
+      color: var(--ink);
+      background: white;
+      box-shadow: 0 2px 10px rgba(24, 32, 47, 0.08);
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    label {
+      color: #344054;
+      font-weight: 700;
+      font-size: 0.86rem;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--ink);
+      outline: 0;
+      min-height: 44px;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 11px 14px;
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 800;
+      color: white;
+      background: var(--blue);
+      width: 100%;
+    }
+
+    .btn.secondary {
+      background: #eef3fb;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .btn.success { background: var(--green); }
+    .btn.danger { background: var(--red); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .status {
+      display: none;
+      margin: 0 0 14px;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+
+    .status.show { display: block; }
+    .status.good { color: #05603a; background: #ecfdf3; border-color: #abefc6; }
+    .status.bad { color: #9a3412; background: #fff7ed; border-color: #fed7aa; }
+
+    .estimate {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .metric strong {
+      font-size: 1.12rem;
+    }
+
+    .map {
+      height: 230px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+        linear-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+        #eaf0f8;
+      background-size: 34px 34px;
+      margin-bottom: 14px;
+    }
+
+    .route {
+      position: absolute;
+      inset: 38px 42px;
+      border-top: 6px solid var(--blue);
+      border-right: 6px solid var(--blue);
+      border-radius: 0 80px 0 0;
+      opacity: 0.8;
+    }
+
+    .pin {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3px solid white;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .pin.pickup { left: 38px; bottom: 38px; background: var(--green); }
+    .pin.drop { right: 38px; top: 34px; background: var(--red); }
+    .car {
+      position: absolute;
+      left: 46%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      background: var(--dark);
+      color: white;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .trip-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: white;
+      margin-bottom: 14px;
+    }
+
+    .trip-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .trip-card p {
+      margin: 3px 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eef3fb;
+      color: var(--blue);
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: capitalize;
+    }
+
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+    }
+
+    .step {
+      height: 7px;
+      border-radius: 999px;
+      background: #e4eaf3;
+    }
+
+    .step.on { background: var(--blue); }
+
+    .list {
+      display: grid;
+      gap: 10px;
+      max-height: 360px;
+      overflow: auto;
+      padding-right: 3px;
+    }
+
+    .list-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .list-item strong { display: block; margin-bottom: 4px; }
+    .list-item small { color: var(--muted); line-height: 1.45; }
+
+    .driver-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .request-actions {
+      display: grid;
+      grid-template-columns: 1fr 96px 96px;
+      gap: 8px;
+      align-items: end;
+      margin-top: 10px;
+    }
+
+    .request-actions .field {
+      margin-bottom: 0;
+    }
+
+    .request-actions input {
+      min-height: 40px;
+      padding: 9px 10px;
+      font-weight: 800;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 10px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .panel:nth-child(2) { order: -1; }
+    }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 20px, 1180px); padding-top: 12px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .user-chip { text-align: left; }
+      .two, .estimate { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">DMC</div>
+        <div>
+          <h1>Drive Me Crazy</h1>
+          <p>Book, track, cancel, and review rides from one working screen.</p>
+        </div>
+      </div>
+      <div class="user-chip">
+        <span id="sessionLabel">Local demo ready</span>
+        <button class="btn secondary hidden" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </header>
+
+    <section class="grid">
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Account</h2>
+          <span class="badge" id="apiMode">Checking API</span>
+        </div>
+        <div class="panel-body">
+          <div class="tabs" role="tablist">
+            <button class="tab active" type="button" data-auth-tab="login">Login</button>
+            <button class="tab" type="button" data-auth-tab="signup">Sign up</button>
+            <button class="tab" type="button" data-auth-tab="driver">Driver</button>
+          </div>
+
+          <form id="loginForm">
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" type="email" value="rider@example.com" autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="loginPassword">Password</label>
+              <input id="loginPassword" type="password" value="password123" autocomplete="current-password">
+            </div>
+            <button class="btn" type="submit">Login as rider</button>
+            <div class="two" style="margin-top:10px;">
+              <button class="btn secondary" id="forgotBtn" type="button">Reset password</button>
+              <button class="btn secondary" id="googleBtn" type="button">Google demo</button>
+            </div>
+          </form>
+
+          <form id="signupForm" class="hidden">
+            <div class="field">
+              <label for="signupName">Full name</label>
+              <input id="signupName" type="text" placeholder="Your name">
+            </div>
+            <div class="field">
+              <label for="signupEmail">Email</label>
+              <input id="signupEmail" type="email" placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="signupPassword">Password</label>
+              <input id="signupPassword" type="password" placeholder="At least 6 characters">
+            </div>
+            <button class="btn" type="submit">Create rider account</button>
+            <div class="two" style="margin-top:10px;">
+              <button class="btn secondary" id="sendOtpBtn" type="button">Send OTP</button>
+              <button class="btn secondary" id="verifyOtpBtn" type="button">Verify OTP</button>
+            </div>
+          </form>
+
+          <form id="driverForm" class="hidden">
+            <div class="field">
+              <label for="driverEmail">Driver email</label>
+              <input id="driverEmail" type="email" value="driver1@example.com">
+            </div>
+            <div class="field">
+              <label for="driverPassword">Driver password</label>
+              <input id="driverPassword" type="password" value="driver123">
+            </div>
+            <button class="btn" type="submit">Login as driver</button>
+          </form>
+
+          <p class="status" id="authMessage"></p>
+
+          <div class="trip-card" id="profilePanel">
+            <h3>Profile and wallet</h3>
+            <div class="field">
+              <label for="profileName">Name</label>
+              <input id="profileName" type="text" placeholder="Login first">
+            </div>
+            <div class="field">
+              <label for="profilePhone">Phone</label>
+              <input id="profilePhone" type="text" placeholder="Phone">
+            </div>
+            <div class="two">
+              <button class="btn secondary" id="saveProfileBtn" type="button">Save profile</button>
+              <button class="btn secondary" id="addWalletBtn" type="button">Add Rs 250</button>
+            </div>
+            <p id="walletLine">Wallet: --</p>
+          </div>
+
+          <div class="trip-card" id="driverPanel">
+            <h3>Driver console</h3>
+            <p id="driverStats">Login as a driver to manage availability and earnings.</p>
+            <div class="two">
+              <button class="btn secondary" type="button" data-driver-status="available">Available</button>
+              <button class="btn secondary" type="button" data-driver-status="offline">Offline</button>
+            </div>
+            <div class="list" id="driverRequests" style="margin-top:12px;"></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Book a ride</h2>
+          <span class="badge" id="rideState">No active ride</span>
+        </div>
+        <div class="panel-body">
+          <div class="map" aria-hidden="true">
+            <div class="route"></div>
+            <div class="pin pickup"></div>
+            <div class="pin drop"></div>
+            <div class="car">CAR</div>
+          </div>
+
+          <p class="status" id="bookingMessage"></p>
+
+          <form id="bookingForm">
+            <div class="field">
+              <label for="pickup">Pickup</label>
+              <input id="pickup" type="text" value="Indiranagar Metro Station" autocomplete="street-address">
+            </div>
+            <div class="field">
+              <label for="dropoff">Destination</label>
+              <input id="dropoff" type="text" value="Bengaluru Airport">
+            </div>
+            <div class="two">
+              <div class="field">
+                <label for="rideType">Ride type</label>
+                <select id="rideType">
+                  <option value="bike">Bike</option>
+                  <option value="mini" selected>Mini</option>
+                  <option value="sedan">Sedan</option>
+                  <option value="suv">SUV</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="paymentMethod">Payment</label>
+                <select id="paymentMethod">
+                  <option value="cash">Cash</option>
+                  <option value="upi">UPI</option>
+                  <option value="card">Card</option>
+                  <option value="wallet">Wallet</option>
+                </select>
+              </div>
+            </div>
+            <div class="two">
+              <div class="field">
+                <label for="couponCode">Coupon</label>
+                <input id="couponCode" type="text" placeholder="WELCOME20">
+              </div>
+              <div class="field">
+                <label for="scheduledFor">Schedule</label>
+                <input id="scheduledFor" type="datetime-local">
+              </div>
+            </div>
+            <div class="two">
+              <button class="btn secondary" id="detectBtn" type="button">Use location</button>
+              <button class="btn secondary" id="estimateBtn" type="button">Get fare</button>
+              <button class="btn" id="bookBtn" type="submit">Book ride</button>
+            </div>
+          </form>
+
+          <div class="estimate">
+            <div class="metric"><span>Fare</span><strong id="fareOut">--</strong></div>
+            <div class="metric"><span>Distance</span><strong id="distanceOut">--</strong></div>
+            <div class="metric"><span>Time</span><strong id="durationOut">--</strong></div>
+          </div>
+
+          <div class="trip-card" id="activeTrip">
+            <h3>Current trip</h3>
+            <p id="tripLine">No active ride yet.</p>
+            <div class="progress">
+              <span class="step" data-step="searching"></span>
+              <span class="step" data-step="confirmed"></span>
+              <span class="step" data-step="moving"></span>
+              <span class="step" data-step="completed"></span>
+            </div>
+            <p id="driverLine"></p>
+            <p id="routeLine"></p>
+            <div class="two">
+              <button class="btn secondary hidden" id="payBtn" type="button">Mark payment</button>
+              <button class="btn secondary hidden" id="invoiceBtn" type="button">Invoice</button>
+            </div>
+            <div class="two">
+              <button class="btn secondary hidden" id="rate5Btn" type="button">Rate 5</button>
+              <button class="btn danger hidden" id="cancelBtn" type="button">Cancel ride</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-head">
+          <h2>Rides and drivers</h2>
+          <button class="btn secondary" id="refreshBtn" type="button">Refresh</button>
+        </div>
+        <div class="panel-body">
+          <h3 style="font-size:0.95rem;margin:0 0 10px;">Nearby drivers</h3>
+          <div class="list" id="driversList"></div>
+          <h3 style="font-size:0.95rem;margin:18px 0 10px;">Ride history</h3>
+          <div class="list" id="historyList"></div>
+          <h3 style="font-size:0.95rem;margin:18px 0 10px;">Notifications</h3>
+          <div class="list" id="notificationsList"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script>
+    const state = {
+      token: localStorage.getItem("token") || "",
+      userType: localStorage.getItem("userType") || "user",
+      currentUser: null,
+      activeRide: null,
+      estimate: null,
+      poll: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function money(value) {
+      return typeof value === "number" ? "Rs " + value.toFixed(2) : "--";
+    }
+
+    function showMessage(id, message, kind) {
+      const el = $(id);
+      el.textContent = message || "";
+      el.className = "status" + (message ? " show " + (kind || "") : "");
+    }
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (state.token) headers.Authorization = "Bearer " + state.token;
+      const res = await fetch(window.API_BASE + path, { ...options, headers });
+      const text = await res.text();
+      const data = text ? JSON.parse(text) : null;
+      if (!res.ok) throw new Error(data?.message || "Request failed");
+      return data;
+    }
+
+    function setAuthTab(name) {
+      document.querySelectorAll("[data-auth-tab]").forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.authTab === name);
+      });
+      $("loginForm").classList.toggle("hidden", name !== "login");
+      $("signupForm").classList.toggle("hidden", name !== "signup");
+      $("driverForm").classList.toggle("hidden", name !== "driver");
+    }
+
+    function setSession(data, userType) {
+      state.token = data.token;
+      state.userType = userType;
+      state.currentUser = data.user || data.driver;
+      localStorage.setItem("token", state.token);
+      localStorage.setItem("userType", state.userType);
+      updateSessionUi();
+      loadEverything();
+    }
+
+    function updateSessionUi() {
+      const name = state.currentUser?.fullName || (state.token ? "Logged in" : "Guest");
+      $("sessionLabel").textContent = state.token ? `${name} (${state.userType})` : "Use demo login or create an account";
+      $("logoutBtn").classList.toggle("hidden", !state.token);
+      $("bookBtn").disabled = !state.token || state.userType !== "user";
+      $("estimateBtn").disabled = false;
+      $("profileName").value = state.currentUser?.fullName || "";
+      $("profilePhone").value = state.currentUser?.phone || "";
+    }
+
+    function renderEstimate(estimate) {
+      state.estimate = estimate;
+      $("fareOut").textContent = money(estimate?.fare);
+      $("distanceOut").textContent = estimate ? estimate.distanceKm + " km" : "--";
+      $("durationOut").textContent = estimate ? estimate.durationMin + " min" : "--";
+      if (estimate?.couponMessage) showMessage("bookingMessage", estimate.couponMessage, estimate.discount ? "good" : "bad");
+    }
+
+    function renderRide(ride) {
+      state.activeRide = ride;
+      const status = ride?.status || "No active ride";
+      $("rideState").textContent = status;
+      $("cancelBtn").classList.toggle("hidden", !ride || !["searching", "pending", "confirmed"].includes(ride.status));
+      $("payBtn").classList.toggle("hidden", !ride);
+      $("invoiceBtn").classList.toggle("hidden", !ride);
+      $("rate5Btn").classList.toggle("hidden", !ride || ride.status !== "completed");
+
+      document.querySelectorAll(".step").forEach((step) => step.classList.remove("on"));
+      if (!ride) {
+        $("tripLine").textContent = "No active ride yet.";
+        $("driverLine").textContent = "";
+        $("routeLine").textContent = "";
+        return;
+      }
+
+      $("tripLine").textContent = `${ride.pickupLocation.address} to ${ride.dropoffLocation.address} | ${ride.rideType || "mini"} | ${money(ride.fare)}`;
+      $("driverLine").textContent = ride.driver
+        ? `${ride.driver.fullName} | ${ride.driver.vehicleModel} | ${ride.driver.vehicleNumber}`
+        : ride.scheduledFor ? `Scheduled for ${new Date(ride.scheduledFor).toLocaleString()}` : "Finding the best available driver...";
+      $("routeLine").textContent = `ETA ${ride.etaMin || "--"} min | ${ride.paymentMethod || "cash"} ${ride.paymentStatus || "pending"}`;
+
+      const order = ["searching", "confirmed", "moving", "completed"];
+      const current = ride.status === "cancelled" ? 0 : ride.status === "completed" ? 3 : ride.status === "confirmed" ? 2 : 1;
+      order.forEach((_, index) => {
+        if (index < current) document.querySelectorAll(".step")[index].classList.add("on");
+      });
+    }
+
+    function renderDrivers(drivers) {
+      const list = $("driversList");
+      if (!drivers?.length) {
+        list.innerHTML = '<div class="empty">No available drivers right now.</div>';
+        return;
+      }
+      list.innerHTML = drivers.map((driver) => `
+        <div class="list-item driver-row">
+          <div>
+            <strong>${driver.fullName}</strong>
+            <small>${driver.vehicleModel} | ${driver.vehicleNumber}<br>Rating ${Number(driver.rating || 5).toFixed(1)} | ${driver.status}</small>
+          </div>
+          <span class="badge">${driver.vehicleColor || "Car"}</span>
+        </div>
+      `).join("");
+    }
+
+    function renderHistory(rides) {
+      const list = $("historyList");
+      if (!state.token) {
+        list.innerHTML = '<div class="empty">Login to see your rides.</div>';
+        return;
+      }
+      if (!rides?.length) {
+        list.innerHTML = '<div class="empty">Your completed and cancelled rides will appear here.</div>';
+        return;
+      }
+      list.innerHTML = rides.map((ride) => `
+        <div class="list-item">
+          <strong>${ride.pickupLocation.address} to ${ride.dropoffLocation.address}</strong>
+          <small>${money(ride.fare)} | ${ride.distanceKm} km | ${ride.status} | ${ride.paymentStatus || "pending"}<br>${new Date(ride.createdAt).toLocaleString()}</small>
+        </div>
+      `).join("");
+    }
+
+    function renderNotifications(notifications) {
+      const list = $("notificationsList");
+      if (!state.token) {
+        list.innerHTML = '<div class="empty">Login to see notifications.</div>';
+        return;
+      }
+      if (!notifications?.length) {
+        list.innerHTML = '<div class="empty">No notifications yet.</div>';
+        return;
+      }
+      list.innerHTML = notifications.slice(0, 6).map((note) => `
+        <div class="list-item">
+          <strong>${note.title || "Update"}</strong>
+          <small>${note.body || ""}<br>${note.createdAt ? new Date(note.createdAt).toLocaleString() : ""}</small>
+        </div>
+      `).join("");
+    }
+
+    async function estimateFare() {
+      const pickupAddress = $("pickup").value.trim();
+      const dropoffAddress = $("dropoff").value.trim();
+      if (pickupAddress.length < 2 || dropoffAddress.length < 2) {
+        showMessage("bookingMessage", "Enter pickup and destination.", "bad");
+        return null;
+      }
+      const estimate = await api("/rides/estimate", {
+        method: "POST",
+        body: JSON.stringify({
+          pickupAddress,
+          dropoffAddress,
+          rideType: $("rideType").value,
+          couponCode: $("couponCode").value.trim()
+        })
+      });
+      renderEstimate(estimate);
+      showMessage("bookingMessage", "Fare estimate ready.", "good");
+      return estimate;
+    }
+
+    async function loadEverything() {
+      updateSessionUi();
+      try {
+        const root = await fetch(window.API_ORIGIN).then((res) => res.json());
+        $("apiMode").textContent = root.mode || "API online";
+      } catch {
+        $("apiMode").textContent = "API offline";
+      }
+
+      try {
+        const drivers = await api("/drivers/nearby?coordinates=77.62,12.97");
+        renderDrivers(drivers.drivers || []);
+      } catch {
+        renderDrivers([]);
+      }
+
+      if (!state.token) {
+        renderRide(null);
+        renderHistory([]);
+        renderNotifications([]);
+        return;
+      }
+
+      try {
+        const me = await api("/auth/me");
+        state.currentUser = me;
+        updateSessionUi();
+        if (state.userType === "user") loadWallet();
+        if (state.userType === "user") {
+          try { renderNotifications(await api("/auth/notifications")); } catch { renderNotifications([]); }
+        } else {
+          renderNotifications([]);
+        }
+      } catch {
+        logout(false);
+        return;
+      }
+
+      if (state.userType === "driver") {
+        loadDriverPanel();
+        renderHistory([]);
+        renderNotifications([]);
+        renderRide(null);
+        return;
+      }
+
+      try {
+        renderRide(await api("/rides/current"));
+        renderHistory(await api("/rides/history"));
+      } catch (err) {
+        showMessage("bookingMessage", err.message, "bad");
+      }
+    }
+
+    async function loadDriverPanel() {
+      try {
+        const earnings = await api("/drivers/earnings");
+        $("driverStats").textContent = `Rides ${earnings.totalRides} | Earnings ${money(earnings.totalEarnings)} | Rating ${Number(earnings.rating || 5).toFixed(1)}`;
+        await loadDriverRequests();
+      } catch (err) {
+        $("driverStats").textContent = err.message;
+      }
+    }
+
+    async function loadDriverRequests() {
+      const box = $("driverRequests");
+      if (!box) return;
+      try {
+        const rides = await api("/drivers/requests");
+        if (!rides.length) {
+          box.innerHTML = '<div class="empty">No rider requests right now.</div>';
+          return;
+        }
+        box.innerHTML = rides.map((ride) => `
+          <div class="list-item">
+            <strong>${ride.rideType || "Mini"} request - ${money(Number(ride.fare || 0))}</strong>
+            <small>${ride.pickupLocation?.address || "Pickup"} to ${ride.dropoffLocation?.address || "Dropoff"}<br>${ride.distanceKm || 0} km | ${ride.durationMin || 0} min | ${ride.status}</small>
+            <div class="request-actions">
+              <div class="field">
+                <label for="driverFare-${ride._id}">Your fare</label>
+                <input id="driverFare-${ride._id}" type="number" min="1" step="1" value="${Math.round(ride.fare || 0)}">
+              </div>
+              <button class="btn success" type="button" data-ride-accept="${ride._id}">Accept</button>
+              <button class="btn danger" type="button" data-ride-reject="${ride._id}">Reject</button>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        box.innerHTML = `<div class="empty">${err.message}</div>`;
+      }
+    }
+
+    async function decideDriverRide(id, decision) {
+      const fareInput = $(`driverFare-${id}`);
+      const fare = fareInput ? Number(fareInput.value) : undefined;
+      if (decision === "accept" && (!Number.isFinite(fare) || fare <= 0)) {
+        showMessage("authMessage", "Enter a valid fare before accepting.", "bad");
+        return;
+      }
+      try {
+        const data = await api(`/drivers/${id}/decision`, {
+          method: "PATCH",
+          body: JSON.stringify({ decision, fare })
+        });
+        showMessage("authMessage", data.message || "Ride updated.", "good");
+        await loadDriverPanel();
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    }
+
+    function logout(reload = true) {
+      state.token = "";
+      state.currentUser = null;
+      state.userType = "user";
+      localStorage.removeItem("token");
+      localStorage.removeItem("userType");
+      updateSessionUi();
+      if (reload) loadEverything();
+    }
+
+    document.querySelectorAll("[data-auth-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => setAuthTab(tab.dataset.authTab));
+    });
+
+    $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const data = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: $("loginEmail").value,
+            password: $("loginPassword").value,
+            userType: "user"
+          })
+        });
+        showMessage("authMessage", "Rider login successful.", "good");
+        setSession(data, "user");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("signupForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const data = await api("/auth/signup", {
+          method: "POST",
+          body: JSON.stringify({
+            fullName: $("signupName").value,
+            email: $("signupEmail").value,
+            password: $("signupPassword").value
+          })
+        });
+        showMessage("authMessage", "Account created.", "good");
+        setSession(data, "user");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("driverForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        const data = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: $("driverEmail").value,
+            password: $("driverPassword").value,
+            userType: "driver"
+          })
+        });
+        showMessage("authMessage", "Driver login successful.", "good");
+        setSession(data, "driver");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("estimateBtn").addEventListener("click", async () => {
+      try { await estimateFare(); } catch (err) { showMessage("bookingMessage", err.message, "bad"); }
+    });
+
+    $("bookingForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!state.token || state.userType !== "user") {
+        showMessage("bookingMessage", "Login as a rider before booking.", "bad");
+        return;
+      }
+      try {
+        await estimateFare();
+        const ride = await api("/rides", {
+          method: "POST",
+          body: JSON.stringify({
+            pickupAddress: $("pickup").value.trim(),
+            dropoffAddress: $("dropoff").value.trim(),
+            rideType: $("rideType").value,
+            paymentMethod: $("paymentMethod").value,
+            couponCode: $("couponCode").value.trim(),
+            scheduledFor: $("scheduledFor").value || undefined
+          })
+        });
+        showMessage("bookingMessage", "Ride booked. Driver assignment is live.", "good");
+        renderRide(ride.ride);
+        loadEverything();
+      } catch (err) {
+        showMessage("bookingMessage", err.message, "bad");
+      }
+    });
+
+    $("detectBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showMessage("bookingMessage", "Location detection is not available in this browser.", "bad");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          $("pickup").value = `Current location ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+          showMessage("bookingMessage", "Pickup set to your current location.", "good");
+        },
+        () => showMessage("bookingMessage", "Location permission was not granted.", "bad")
+      );
+    });
+
+    async function loadWallet() {
+      try {
+        const wallet = await api("/rides/wallet/summary");
+        $("walletLine").textContent = `Wallet: ${money(wallet.balance)} | ${wallet.transactions.length} transactions`;
+      } catch {
+        $("walletLine").textContent = "Wallet: --";
+      }
+    }
+
+    $("saveProfileBtn").addEventListener("click", async () => {
+      if (!state.token) return showMessage("authMessage", "Login first.", "bad");
+      try {
+        const data = await api("/auth/profile", {
+          method: "PATCH",
+          body: JSON.stringify({ fullName: $("profileName").value, phone: $("profilePhone").value })
+        });
+        state.currentUser = data.profile;
+        updateSessionUi();
+        showMessage("authMessage", "Profile saved.", "good");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("addWalletBtn").addEventListener("click", async () => {
+      if (!state.token || state.userType !== "user") return showMessage("authMessage", "Login as a rider first.", "bad");
+      try {
+        await api("/rides/wallet/add-money", { method: "POST", body: JSON.stringify({ amount: 250 }) });
+        await loadWallet();
+        showMessage("authMessage", "Wallet topped up.", "good");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("payBtn").addEventListener("click", async () => {
+      if (!state.activeRide) return;
+      try {
+        const data = await api(`/rides/${state.activeRide._id}/pay`, {
+          method: "POST",
+          body: JSON.stringify({ paymentMethod: $("paymentMethod").value })
+        });
+        renderRide(data.ride);
+        await loadWallet();
+        showMessage("bookingMessage", "Payment updated.", "good");
+      } catch (err) {
+        showMessage("bookingMessage", err.message, "bad");
+      }
+    });
+
+    $("invoiceBtn").addEventListener("click", async () => {
+      if (!state.activeRide) return;
+      try {
+        const invoice = await api(`/rides/${state.activeRide._id}/invoice`);
+        showMessage("bookingMessage", `Invoice ${invoice.invoiceNo}: ${money(invoice.fare)} for ${invoice.distanceKm} km.`, "good");
+      } catch (err) {
+        showMessage("bookingMessage", err.message, "bad");
+      }
+    });
+
+    $("rate5Btn").addEventListener("click", async () => {
+      if (!state.activeRide) return;
+      try {
+        await api(`/rides/${state.activeRide._id}/rate`, {
+          method: "POST",
+          body: JSON.stringify({ rating: 5, feedback: "Great ride" })
+        });
+        showMessage("bookingMessage", "Thanks for the rating.", "good");
+      } catch (err) {
+        showMessage("bookingMessage", err.message, "bad");
+      }
+    });
+
+    $("sendOtpBtn").addEventListener("click", async () => {
+      try {
+        const data = await api("/auth/otp/send", { method: "POST", body: JSON.stringify({ email: $("signupEmail").value }) });
+        showMessage("authMessage", `OTP sent: ${data.otpCode}`, "good");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("verifyOtpBtn").addEventListener("click", async () => {
+      const code = prompt("Enter OTP");
+      if (!code) return;
+      try {
+        await api("/auth/otp/verify", { method: "POST", body: JSON.stringify({ email: $("signupEmail").value, code }) });
+        showMessage("authMessage", "OTP verified.", "good");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("forgotBtn").addEventListener("click", async () => {
+      try {
+        const first = await api("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email: $("loginEmail").value }) });
+        const password = prompt(`Reset code ${first.resetCode}. Enter new password`);
+        if (!password) return;
+        await api("/auth/reset-password", {
+          method: "POST",
+          body: JSON.stringify({ email: $("loginEmail").value, code: first.resetCode, password })
+        });
+        showMessage("authMessage", "Password reset complete.", "good");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("googleBtn").addEventListener("click", async () => {
+      try {
+        const data = await api("/auth/social-login", {
+          method: "POST",
+          body: JSON.stringify({ provider: "google", email: "google.demo@example.com", fullName: "Google Demo" })
+        });
+        showMessage("authMessage", "Google demo login successful.", "good");
+        setSession(data, "user");
+      } catch (err) {
+        showMessage("authMessage", err.message, "bad");
+      }
+    });
+
+    $("cancelBtn").addEventListener("click", async () => {
+      if (!state.activeRide) return;
+      try {
+        const data = await api(`/rides/${state.activeRide._id}/cancel`, { method: "PATCH" });
+        showMessage("bookingMessage", "Ride cancelled.", "good");
+        renderRide(data.ride);
+        loadEverything();
+      } catch (err) {
+        showMessage("bookingMessage", err.message, "bad");
+      }
+    });
+
+    $("refreshBtn").addEventListener("click", loadEverything);
+    $("logoutBtn").addEventListener("click", () => logout(true));
+
+    document.addEventListener("click", (event) => {
+      const acceptId = event.target.dataset?.rideAccept;
+      const rejectId = event.target.dataset?.rideReject;
+      if (acceptId) decideDriverRide(acceptId, "accept");
+      if (rejectId) decideDriverRide(rejectId, "reject");
+    });
+
+    document.querySelectorAll("[data-driver-status]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (state.userType !== "driver") {
+          showMessage("authMessage", "Login as a driver first.", "bad");
+          return;
+        }
+        try {
+          await api("/drivers/availability", {
+            method: "PATCH",
+            body: JSON.stringify({ status: button.dataset.driverStatus })
+          });
+          showMessage("authMessage", "Driver availability updated.", "good");
+          loadEverything();
+        } catch (err) {
+          showMessage("authMessage", err.message, "bad");
+        }
+      });
+    });
+
+    loadEverything();
+    state.poll = setInterval(loadEverything, 15000);
+  </script>
+</body>
+</html>

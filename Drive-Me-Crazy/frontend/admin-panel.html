@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Drive Me Crazy</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0a0f1c; color: #e2e8f0; margin: 0; }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 15px 25px; background: #0f172a; border-bottom: 1px solid #1e293b;
+    }
+    .container { padding: 20px; max-width: 1100px; margin: 0 auto; }
+    h2, h3 { color: #22d3ee; }
+    .card {
+      background: #111827; padding: 15px; border-radius: 10px; margin-bottom: 12px;
+      border: 1px solid #1f2937;
+    }
+    button {
+      padding: 8px 14px; margin: 4px 6px 0 0; border: none; border-radius: 6px;
+      cursor: pointer; font-weight: 600;
+    }
+    .muted { color: #94a3b8; font-size: 0.9rem; }
+    .empty { text-align: center; color: #64748b; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid #1f2937; padding: 8px; text-align: left; }
+    th { background: #0f172a; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>Admin</h2>
+    <div>
+      <span id="adminEmail" class="muted"></span>
+      <button style="background:#b91c1c;color:#fff;" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="container">
+    <p id="panel-error" class="muted" style="color:#f87171;"></p>
+    <div class="card" id="stats"></div>
+
+    <h3>Users</h3>
+    <div id="usersWrap"></div>
+
+    <h3>Drivers</h3>
+    <div class="card">
+      <p class="muted">Add new driver</p>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:8px;">
+        <input id="dName" placeholder="Full name" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+        <input id="dEmail" placeholder="Email" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+        <input id="dPhone" placeholder="Phone" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+        <input id="dVehicle" placeholder="Vehicle number" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+        <input id="dModel" placeholder="Vehicle model" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+        <input id="dColor" placeholder="Vehicle color" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+        <select id="dType" style="padding:8px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#e2e8f0;">
+          <option value="bike">Bike</option><option value="mini" selected>Mini</option><option value="sedan">Sedan</option><option value="suv">SUV</option>
+        </select>
+      </div>
+      <button style="background:#0ea5e9;color:#fff;" onclick="addDriver()">Add Driver</button>
+      <p id="driver-error" class="muted" style="color:#f87171;"></p>
+    </div>
+    <div id="driversWrap"></div>
+
+    <h3>Rides</h3>
+    <div id="ridesWrap"></div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "login.html";
+
+    function logout() {
+      localStorage.removeItem("token");
+      window.location.href = "login.html";
+    }
+
+    async function loadMe() {
+      const res = await fetch(window.API_BASE + "/auth/me", {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) {
+        window.location.href = "login.html";
+        return;
+      }
+      const me = await res.json();
+      if (me.role !== "admin") {
+        window.location.href = "index.html";
+        return;
+      }
+      document.getElementById("adminEmail").textContent = me.email || "";
+    }
+
+    async function loadStats() {
+      const res = await fetch(window.API_BASE + "/admin/analytics", {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) return;
+      const s = await res.json();
+      document.getElementById("stats").innerHTML =
+        `<strong>Total rides:</strong> ${s.totalRides} · <strong>Revenue (completed):</strong> ₹${s.revenue} · <strong>Passengers:</strong> ${s.usersCount}`;
+    }
+
+    async function loadUsers() {
+      const el = document.getElementById("usersWrap");
+      el.innerHTML = '<div class="empty">Loading…</div>';
+      const res = await fetch(window.API_BASE + "/admin/users", {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) {
+        el.innerHTML = '<div class="empty">Failed to load users</div>';
+        return;
+      }
+      const users = await res.json();
+      if (!users.length) {
+        el.innerHTML = '<div class="empty">No users</div>';
+        return;
+      }
+      el.innerHTML =
+        "<table><thead><tr><th>Name</th><th>Email</th><th>Role</th></tr></thead><tbody>" +
+        users.map(
+          (u) =>
+            "<tr><td>" +
+            (u.fullName || "") +
+            "</td><td>" +
+            u.email +
+            "</td><td>" +
+            u.role +
+            "</td></tr>"
+        ).join("") +
+        "</tbody></table>";
+    }
+
+    async function loadRides() {
+      const el = document.getElementById("ridesWrap");
+      el.innerHTML = '<div class="empty">Loading…</div>';
+      const res = await fetch(window.API_BASE + "/admin/rides", {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) {
+        el.innerHTML = '<div class="empty">Failed to load rides</div>';
+        return;
+      }
+      const rides = await res.json();
+      if (!rides.length) {
+        el.innerHTML = '<div class="empty">No rides</div>';
+        return;
+      }
+      el.innerHTML = rides
+        .map((ride) => {
+          const pu = ride.pickupLocation?.address || "—";
+          const dr = ride.dropoffLocation?.address || "—";
+          const who = ride.userId?.email || ride.userId?._id || "—";
+          const driver = ride.driverId?.fullName
+            ? ride.driverId.fullName + " (" + (ride.driverId.vehicleNumber || "N/A") + ")"
+            : "Not assigned";
+          return `
+          <div class="card">
+            <p><strong>User:</strong> ${who}</p>
+            <p><strong>Pickup:</strong> ${pu}</p>
+            <p><strong>Drop:</strong> ${dr}</p>
+            <p><strong>Driver:</strong> ${driver}</p>
+            <p><strong>Status:</strong> ${ride.status} · <strong>Fare:</strong> ₹${ride.fare}</p>
+            <button style="background:#7c3aed;color:#fff;" onclick="setStatus('${ride._id}','searching')">Searching</button>
+            <button style="background:#2563eb;color:#fff;" onclick="setStatus('${ride._id}','confirmed')">Confirm</button>
+            <button style="background:#16a34a;color:#fff;" onclick="setStatus('${ride._id}','completed')">Complete</button>
+            <button style="background:#dc2626;color:#fff;" onclick="setStatus('${ride._id}','cancelled')">Cancel</button>
+          </div>`;
+        })
+        .join("");
+    }
+
+    async function loadDrivers() {
+      const el = document.getElementById("driversWrap");
+      el.innerHTML = '<div class="empty">Loading drivers…</div>';
+      const res = await fetch(window.API_BASE + "/drivers", {
+        headers: { Authorization: "Bearer " + token },
+      });
+      if (!res.ok) {
+        el.innerHTML = '<div class="empty">Failed to load drivers</div>';
+        return;
+      }
+      const drivers = await res.json();
+      if (!drivers.length) {
+        el.innerHTML = '<div class="empty">No drivers available</div>';
+        return;
+      }
+      el.innerHTML =
+        "<table><thead><tr><th>Name</th><th>Phone</th><th>Vehicle</th><th>Status</th><th>Docs</th><th>Action</th></tr></thead><tbody>" +
+        drivers
+          .map(
+            (d) =>
+              "<tr><td>" +
+              d.fullName +
+              "</td><td>" +
+              d.phone +
+              "</td><td>" +
+              d.vehicleNumber +
+              "</td><td>" +
+              d.status +
+              "</td><td>" +
+              (d.documentStatus || "pending") +
+              "</td><td><button style='background:#dc2626;color:#fff;' onclick=\"removeDriver('" +
+              d._id +
+              "')\">Remove</button><button style='background:#16a34a;color:#fff;' onclick=\"approveDriver('" +
+              d._id +
+              "')\">Approve</button></td></tr>"
+          )
+          .join("") +
+        "</tbody></table>";
+    }
+
+    async function addDriver() {
+      const err = document.getElementById("driver-error");
+      err.textContent = "";
+      const payload = {
+        fullName: document.getElementById("dName").value.trim(),
+        email: document.getElementById("dEmail").value.trim(),
+        password: "driver123",
+        phone: document.getElementById("dPhone").value.trim(),
+        vehicleNumber: document.getElementById("dVehicle").value.trim(),
+        vehicleModel: document.getElementById("dModel").value.trim(),
+        vehicleColor: document.getElementById("dColor").value.trim(),
+        vehicleType: document.getElementById("dType").value,
+        licenseNumber: "DL-" + Date.now(),
+      };
+
+      const res = await fetch(window.API_BASE + "/drivers/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        err.textContent = data.message || "Failed to add driver";
+        return;
+      }
+
+      ["dName", "dEmail", "dPhone", "dVehicle", "dModel", "dColor"].forEach((id) => {
+        document.getElementById(id).value = "";
+      });
+      loadDrivers();
+    }
+
+    async function removeDriver(id) {
+      const err = document.getElementById("driver-error");
+      err.textContent = "";
+      const res = await fetch(window.API_BASE + "/drivers/" + id, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + token },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        err.textContent = data.message || "Failed to remove driver";
+        return;
+      }
+      loadDrivers();
+    }
+
+    async function approveDriver(id) {
+      const err = document.getElementById("driver-error");
+      err.textContent = "";
+      const res = await fetch(window.API_BASE + "/admin/drivers/" + id + "/documents", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: JSON.stringify({ status: "approved" }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        err.textContent = data.message || "Failed to approve driver";
+        return;
+      }
+      loadDrivers();
+      loadStats();
+    }
+
+    async function setStatus(id, status) {
+      const err = document.getElementById("panel-error");
+      err.textContent = "";
+      const res = await fetch(window.API_BASE + "/admin/rides/" + id + "/status", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token,
+        },
+        body: JSON.stringify({ status }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        err.textContent = data.message || "Update failed";
+        return;
+      }
+      loadRides();
+      loadStats();
+    }
+
+    loadMe();
+    loadStats();
+    loadUsers();
+    loadDrivers();
+    loadRides();
+  </script>
+</body>
+</html>

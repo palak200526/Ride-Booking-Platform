@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ride History - DriveMe Crazy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 1.8rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .rides-container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .rides-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .rides-header h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 2px solid #e1e1e1;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .ride-list {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .ride-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .ride-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .ride-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .ride-id {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .ride-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-searching,
+        .status-pending,
+        .status-confirmed {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .ride-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ride-detail {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .ride-detail i {
+            color: #667eea;
+            width: 20px;
+        }
+
+        .ride-detail strong {
+            color: #333;
+            margin-right: 0.5rem;
+        }
+
+        .ride-detail span {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .ride-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid #e1e1e1;
+        }
+
+        .ride-fare {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .ride-date {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .no-rides {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .no-rides i {
+            font-size: 3rem;
+            color: #ccc;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .rides-header {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .ride-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .ride-footer {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-car" style="font-size: 2rem; color: #667eea;"></i>
+                <h1>DriveMe Crazy</h1>
+            </div>
+            <div class="nav-buttons">
+                <a href="index.html" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="dashboard.html" class="btn btn-secondary">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                <button class="btn btn-secondary" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value" id="total-rides">0</div>
+                <div class="stat-label">Total Rides</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="total-spent">₹0</div>
+                <div class="stat-label">Total Spent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="completed-rides">0</div>
+                <div class="stat-label">Completed Rides</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="cancelled-rides">0</div>
+                <div class="stat-label">Cancelled Rides</div>
+            </div>
+        </div>
+
+        <div class="rides-container">
+            <div class="rides-header">
+                <h2><i class="fas fa-history"></i> Ride History</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" onclick="filterRides('all')">All</button>
+                    <button class="filter-btn" onclick="filterRides('completed')">Completed</button>
+                    <button class="filter-btn" onclick="filterRides('cancelled')">Cancelled</button>
+                </div>
+            </div>
+            
+            <div id="message"></div>
+            <div id="loading" class="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading ride history...
+            </div>
+            <div id="ride-list" class="ride-list" style="display: none;"></div>
+            <div id="no-rides" class="no-rides" style="display: none;">
+                <i class="fas fa-car"></i>
+                <h3>No rides found</h3>
+                <p>Start booking rides to see your history here!</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script>
+    
+        let allRides = [];
+        let currentFilter = 'all';
+
+        // Check authentication
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+            loadRideHistory();
+        });
+
+        // Load ride history
+        async function loadRideHistory() {
+            const token = localStorage.getItem('token');
+            const loading = document.getElementById('loading');
+            const rideList = document.getElementById('ride-list');
+            const noRides = document.getElementById('no-rides');
+            
+            try {
+                const response = await fetch(`${window.API_BASE}/rides/history`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to load ride history');
+                }
+
+                allRides = await response.json();
+                
+                // Hide loading
+                loading.style.display = 'none';
+                
+                if (!allRides || allRides.length === 0) {
+                    noRides.style.display = 'block';
+                } else {
+                    rideList.style.display = 'grid';
+                    updateStats();
+                    renderRides(allRides);
+                }
+                
+            } catch (error) {
+                console.error('Error loading ride history:', error);
+                showMessage('error', 'Failed to load ride history');
+                loading.style.display = 'none';
+            }
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalRides = allRides.length;
+            const completedRides = allRides.filter(r => r.status === 'completed').length;
+            const cancelledRides = allRides.filter(r => r.status === 'cancelled').length;
+            const totalSpent = allRides
+                .filter(r => r.status === 'completed' && r.fare)
+                .reduce((sum, r) => sum + r.fare, 0);
+
+            document.getElementById('total-rides').textContent = totalRides;
+            document.getElementById('completed-rides').textContent = completedRides;
+            document.getElementById('cancelled-rides').textContent = cancelledRides;
+            document.getElementById('total-spent').textContent = `₹${totalSpent.toFixed(2)}`;
+        }
+
+        // Render rides
+        function renderRides(rides) {
+            const rideList = document.getElementById('ride-list');
+            
+            if (rides.length === 0) {
+                rideList.innerHTML = `
+                    <div class="no-rides">
+                        <i class="fas fa-car"></i>
+                        <h3>No ${currentFilter === 'all' ? '' : currentFilter} rides found</h3>
+                        <p>${currentFilter === 'all' ? 'Start booking rides to see your history here!' : 'No rides match this filter'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            rideList.innerHTML = rides.map(ride => renderRideCard(ride)).join('');
+        }
+
+        // Render individual ride card
+        function renderRideCard(ride) {
+            const date = new Date(ride.createdAt);
+            const driverName = ride.driverId?.fullName || ride.simulatedDriverName || 'Not assigned';
+            
+            return `
+                <div class="ride-card">
+                    <div class="ride-header">
+                        <div class="ride-id">Ride #${ride._id.slice(-6)}</div>
+                        <div class="ride-status status-${ride.status}">${ride.status}</div>
+                    </div>
+                    
+                    <div class="ride-details">
+                        <div class="ride-detail">
+                            <i class="fas fa-calendar"></i>
+                            <strong>Date:</strong>
+                            <span>${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
+                        </div>
+                        <div class="ride-detail">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <strong>Pickup:</strong>
+                            <span>${ride.pickupLocation?.address || 'N/A'}</span>
+                        </div>
+                        <div class="ride-detail">
+                            <i class="fas fa-flag-checkered"></i>
+                            <strong>Dropoff:</strong>
+                            <span>${ride.dropoffLocation?.address || 'N/A'}</span>
+                        </div>
+                        <div class="ride-detail">
+                            <i class="fas fa-user"></i>
+                            <strong>Driver:</strong>
+                            <span>${driverName}</span>
+                        </div>
+                        <div class="ride-detail">
+                            <i class="fas fa-road"></i>
+                            <strong>Distance:</strong>
+                            <span>${ride.distanceKm || 'N/A'} km</span>
+                        </div>
+                        <div class="ride-detail">
+                            <i class="fas fa-clock"></i>
+                            <strong>Duration:</strong>
+                            <span>${ride.durationMin || 'N/A'} min</span>
+                        </div>
+                    </div>
+                    
+                    <div class="ride-footer">
+                        <div class="ride-fare">₹${ride.fare || 0}</div>
+                        <div class="ride-date">
+                            ${date.toLocaleDateString()}
+                            <button class="btn btn-secondary" style="margin-left:8px;padding:0.45rem 0.8rem;" onclick="showInvoice('${ride._id}')">Invoice</button>
+                            ${ride.status === 'completed' ? `<button class="btn btn-primary" style="margin-left:8px;padding:0.45rem 0.8rem;" onclick="rateRide('${ride._id}')">Rate</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function showInvoice(id) {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(`${window.API_BASE}/rides/${id}/invoice`, {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                const invoice = await response.json();
+                if (!response.ok) throw new Error(invoice.message || 'Failed to load invoice');
+                showMessage('success', `Invoice ${invoice.invoiceNo}: Rs ${invoice.fare} paid by ${invoice.paymentMethod}`);
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        async function rateRide(id) {
+            const token = localStorage.getItem('token');
+            try {
+                const response = await fetch(`${window.API_BASE}/rides/${id}/rate`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ rating: 5, feedback: 'Great ride' })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.message || 'Failed to save rating');
+                showMessage('success', 'Rating saved');
+            } catch (error) {
+                showMessage('error', error.message);
+            }
+        }
+
+        // Filter rides
+        function filterRides(status) {
+            currentFilter = status;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Filter rides
+            let filteredRides = allRides;
+            if (status !== 'all') {
+                filteredRides = allRides.filter(ride => ride.status === status);
+            }
+            
+            renderRides(filteredRides);
+        }
+
+        // Show message
+        function showMessage(type, message) {
+            const messageEl = document.getElementById('message');
+            messageEl.className = type;
+            messageEl.textContent = message;
+            
+            setTimeout(() => {
+                messageEl.className = '';
+                messageEl.textContent = '';
+            }, 3000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('userType');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>
